@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>កម្មវិធីប្រកួតប្រជែងគិតលេខរហ័ស - រៀបរៀងដោយ យ៉ាន៉ សុភាព</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b6b;
+            --secondary-color: #4ecdc4;
+            --bg-color: #f7f9fc;
+            --text-color: #2d3436;
+        }
+
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 { color: var(--primary-color); font-size: 2rem; margin-bottom: 5px; }
+        
+        .author-name {
+            font-size: 1rem;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed #ddd;
+            padding-bottom: 10px;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            background: #f1f2f6;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .score-box { font-size: 1.2rem; font-weight: bold; }
+        .score-box span { color: var(--primary-color); font-size: 2.5rem; display: block; }
+
+        .timer {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #e67e22;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .question-area {
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            background: #fffdf0;
+            border-radius: 15px;
+            border: 2px solid #ffeaa7;
+        }
+
+        .visual-math {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .math-text {
+            font-size: 3.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-family: 'Kantumruy Pro', sans-serif;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+        }
+
+        button:active { transform: translateY(3px); box-shadow: none; }
+
+        .btn-start { background-color: #2ecc71; color: white; font-weight: bold; }
+        .btn-next { background-color: #3498db; color: white; display: none; }
+        .btn-team1 { background-color: #f1c40f; color: #000; font-weight: bold; }
+        .btn-team2 { background-color: #9b59b6; color: white; font-weight: bold; }
+        .btn-reset { background-color: #95a5a6; color: white; font-size: 0.8rem; margin-top: 20px; }
+
+        footer {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🔢 ប្រកួតគិតលេខរហ័ស ថ្នាក់ទី១</h1>
+        <div class="author-name">រៀបរៀងដោយ៖ <strong>លោកគ្រូ យ៉ាន៉ សុភាព</strong></div>
+        
+        <!-- បន្ទះពិន្ទុ -->
+        <div class="scoreboard">
+            <div class="score-box">ក្រុមទី ១<span id="score1">0</span></div>
+            <div class="score-box">ក្រុមទី ២<span id="score2">0</span></div>
+        </div>
+
+        <!-- នាឡិកា -->
+        <div id="timer" class="timer">⏱️ ១៥</div>
+
+        <!-- តំបន់បង្ហាញសំណួរ -->
+        <div class="question-area" id="question-area">
+            <div id="instruction-text" style="font-size: 1.5rem; color: #7f8c8d;">ត្រៀមខ្លួនរួចរាល់ហើយឬនៅ?</div>
+            <div class="visual-math" id="visual-display"></div>
+            <div class="math-text" id="math-display"></div>
+        </div>
+
+        <!-- ប៊ូតុងបញ្ជា -->
+        <div class="controls">
+            <button class="btn-start" id="start-btn" onclick="startGame()">▶️ ចាប់ផ្តើមការប្រកួត</button>
+            <button class="btn-next" id="next-btn" onclick="generateQuestion()">សំណួរបន្ទាប់ ➡️</button>
+        </div>
+
+        <div class="controls" id="scoring-controls" style="display: none;">
+            <button class="btn-team1" onclick="addPoint(1)">⭐ ក្រុមទី ១ ត្រូវ</button>
+            <button class="btn-team2" onclick="addPoint(2)">⭐ ក្រុមទី ២ ត្រូវ</button>
+        </div>
+
+        <button class="btn-reset" onclick="resetGame()">លុបពិន្ទុ/ចាប់ផ្តើមថ្មី</button>
+        
+        <footer>© ២០២៤ រៀបរៀងសម្រាប់ការបង្រៀនសកម្ម - លោកគ្រូ យ៉ាន៉ សុភាព</footer>
+    </div>
+
+    <script>
+        let score1 = 0;
+        let score2 = 0;
+        let timeLeft = 15;
+        let timerInterval;
+        const icons = ['🍎', '🐱', '🐶', '🚗', '🐥', '🍦', '⚽', '🍌', '🍓', '🥕'];
+
+        function khmerNumber(num) {
+            const khmerNums = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+            return num.toString().split('').map(d => khmerNums[d] || d).join('');
+        }
+
+        function startGame() {
+            document.getElementById('instruction-text').style.display = 'none';
+            document.getElementById('start-btn').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'inline-block';
+            document.getElementById('scoring-controls').style.display = 'flex';
+            document.getElementById('timer').style.display = 'block';
+            generateQuestion();
+        }
+
+        function generateQuestion() {
+            clearInterval(timerInterval);
+            startTimer();
+
+            // កម្រិតទី១៖ លេខបូកដកត្រឹម ២០
+            const type = Math.floor(Math.random() * 2); 
+            let num1, num2, symbol;
+            const icon = icons[Math.floor(Math.random() * icons.length)];
+
+            if (type === 0) { // បូក
+                num1 = Math.floor(Math.random() * 10) + 1;
+                num2 = Math.floor(Math.random() * (15 - num1)) + 1;
+                symbol = "+";
+            } else { // ដក
+                num1 = Math.floor(Math.random() * 10) + 6;
+                num2 = Math.floor(Math.random() * (num1 - 1)) + 1;
+                symbol = "-";
+            }
+
+            // បង្ហាញរូបភាពតំណាង
+            let visualStr1 = "";
+            for(let i=0; i<num1; i++) visualStr1 += icon;
+            
+            let visualStr2 = "";
+            for(let i=0; i<num2; i++) visualStr2 += icon;
+
+            document.getElementById('visual-display').innerHTML = `<div>${visualStr1}</div><div style="font-size: 1.5rem; color: #999;">${symbol}</div><div>${visualStr2}</div>`;
+            document.getElementById('math-display').innerText = `${khmerNumber(num1)} ${symbol} ${khmerNumber(num2)} = ?`;
+        }
+
+        function startTimer() {
+            timeLeft = 15;
+            document.getElementById('timer').innerText = `⏱️ ${khmerNumber(timeLeft)}`;
+            document.getElementById('timer').style.color = '#e67e22';
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = `⏱️ ${khmerNumber(timeLeft)}`;
+                
+                if (timeLeft <= 5) {
+                    document.getElementById('timer').style.color = 'red';
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timer').innerText = "អស់ពេល!";
+                }
+            }, 1000);
+        }
+
+        function addPoint(team) {
+            if (team === 1) {
+                score1++;
+                document.getElementById('score1').innerText = khmerNumber(score1);
+            } else {
+                score2++;
+                document.getElementById('score2').innerText = khmerNumber(score2);
+            }
+            generateQuestion(); // ប្តូរសំណួរភ្លាមៗក្រោយពេលផ្តល់ពិន្ទុ
+        }
+
+        function resetGame() {
+            if(confirm("តើលោកគ្រូចង់ចាប់ផ្តើមពិន្ទុឡើងវិញឬ?")) {
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
